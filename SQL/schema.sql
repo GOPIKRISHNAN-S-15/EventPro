@@ -1,0 +1,73 @@
+
+CREATE DATABASE EventProDB;
+GO
+
+USE EventProDB;
+GO
+
+CREATE TABLE Venue (
+    VenueID INT IDENTITY(1,1) PRIMARY KEY,
+    VenueName NVARCHAR(100) NOT NULL,
+    City NVARCHAR(50) NOT NULL,
+    Capacity INT NOT NULL CHECK (Capacity > 0)
+);
+GO
+
+CREATE TABLE Event (
+    EventID INT IDENTITY(1,1) PRIMARY KEY,
+    EventName NVARCHAR(150) NOT NULL,
+    VenueID INT NOT NULL,
+    EventDate DATETIME2 NOT NULL,
+    TicketsSold INT NOT NULL DEFAULT 0,
+    Status NVARCHAR(20) NOT NULL DEFAULT 'Scheduled',
+
+    FOREIGN KEY (VenueID) REFERENCES Venue(VenueID)
+);
+GO
+
+CREATE TABLE Attendee (
+    AttendeeID INT IDENTITY(1,1) PRIMARY KEY,
+    FirstName NVARCHAR(50) NOT NULL,
+    LastName NVARCHAR(50) NOT NULL,
+    Email NVARCHAR(100) NOT NULL UNIQUE
+);
+GO
+
+CREATE TABLE Ticket (
+    TicketID INT IDENTITY(1,1) PRIMARY KEY,
+    EventID INT NOT NULL,
+    AttendeeID INT NOT NULL,
+    TicketType NVARCHAR(30) NOT NULL,
+    Price DECIMAL(10,2) NOT NULL CHECK (Price >= 0),
+    PurchaseDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+
+    FOREIGN KEY (EventID) REFERENCES Event(EventID),
+    FOREIGN KEY (AttendeeID) REFERENCES Attendee(AttendeeID)
+);
+GO
+
+CREATE TABLE Vendor (
+    VendorID INT IDENTITY(1,1) PRIMARY KEY,
+    VendorName NVARCHAR(100) NOT NULL,
+    ServiceType NVARCHAR(50) NOT NULL
+);
+GO
+
+CREATE TABLE VendorBooking (
+    BookingID INT IDENTITY(1,1) PRIMARY KEY,
+    EventID INT NOT NULL,
+    VendorID INT NOT NULL,
+    BookingDate DATE NOT NULL,
+    Cost DECIMAL(10,2) NOT NULL,
+
+    FOREIGN KEY (EventID) REFERENCES Event(EventID),
+    FOREIGN KEY (VendorID) REFERENCES Vendor(VendorID)
+);
+GO
+USE EventProDB;
+SELECT 'Venue' AS T, COUNT(*) AS Total FROM Venue
+UNION ALL SELECT 'Event', COUNT(*) FROM Event
+UNION ALL SELECT 'Attendee', COUNT(*) FROM Attendee
+UNION ALL SELECT 'Ticket', COUNT(*) FROM Ticket
+UNION ALL SELECT 'Vendor', COUNT(*) FROM Vendor
+UNION ALL SELECT 'VendorBooking', COUNT(*) FROM VendorBooking;
