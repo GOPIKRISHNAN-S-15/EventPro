@@ -56,7 +56,9 @@ class VendorBooking:
 
     def confirm(self):
         day = self._event.event_date.date()
-        if not self._vendor.is_available(day):
+        clash = self._vendor.booking_on(day)
+        if clash:
             raise VendorDoubleBookingError(
-                f"{self._vendor.vendor_name} is already booked on {day}")
+                f"{self._vendor.vendor_name} is already booked for "
+                f"{clash.event.event_name} on {day}")
         self._vendor.add_booking(self)

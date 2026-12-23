@@ -66,6 +66,11 @@ class Event:
                 raise VenueCapacityExceededError(f"{self._event_name} is sold out")
             self._tickets_sold += 1
 
+    def release_seat(self):
+        with self._lock:
+            if self._tickets_sold > 0:
+                self._tickets_sold -= 1
+
     def cancel(self):
         if self._status == "Cancelled" or self._event_date < datetime.now():
             state = "already held" if self._status == "Scheduled" else self._status

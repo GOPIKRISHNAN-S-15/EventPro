@@ -36,5 +36,12 @@ class Vendor:
     def is_available(self, date):
         return all(b.event.event_date.date() != date for b in self._bookings)
 
+    def booking_on(self, date):
+        return next((b for b in self._bookings if b.event.event_date.date() == date), None)
+
+    def remove_booking(self, booking):
+        if booking in self._bookings:
+            self._bookings.remove(booking)
+
     def add_booking(self, booking):
         self._bookings.append(booking)
